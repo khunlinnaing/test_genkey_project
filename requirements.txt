@@ -1,0 +1,6 @@
+python-dotenv
+cryptography
+watchdog
+itsdangerous
+python-dateutil
+# python manage.py watch_keyfiles

@@ -1,0 +1,91 @@
+{% extends '../../base.html' %}
+{% load pagination_tags %}
+{% block content%}
+{% if messages %}
+    {% for message in messages %}
+    {% if message.tags == "success" %}
+      <div class="alert alert-success d-flex align-items-center justify-content-between" role="alert" id="alertBox">
+        <div id="alertText">{{message}}</div>
+      </div>
+      {% else %}
+      <div class="alert alert-danger d-flex align-items-center justify-content-between" role="alert" id="alertBox">
+        <div id="alertText">{{message}}</div>
+        </div>
+      {% endif %}
+    {% endfor %}
+    {% endif %}
+<div class="container mt-4">
+  <form class="d-flex ms-auto me-2 w-25 my-4 pt-4">
+        <input class="form-control me-2" name="q" value="{{ query }}" type="search" placeholder="Search" aria-label="Search">
+        <button class="btn btn-outline-light bg-primary" type="submit">
+            <i class="bi bi-search"></i>
+        </button>
+    </form>
+    <table class="table table-striped">
+      <thead>
+        <th>No</th>
+        <th>Customer</th>
+        <th>Device Secret Key</th>
+        <th>Start Date</th>
+        <th>End Date</th>
+        <th>status</th>
+        <th>Security Key</th>
+        <th>Action</th>
+      </thead>
+      <tbody>
+        {% for data in keys %}
+        <tr class="{% if not data.status %} table-danger {% endif %}">
+          <td>{{ forloop.counter0|add:keys.start_index }}</td>
+          <td>{{data.customer}}</td>
+          <td><a class="copy_p" data-bs-original-title="Copy to clipboard" data-bs-toggle="tooltip">{{data.customer.secret_key |truncatechars:10}}</a>
+            <p class="d-none">{{data.customer.secret_key}}</p></td>
+          <td>{{data.start_date}}</td>
+          <td>{{data.end_date}}</td>
+          <td>{% if not data.status %}
+            <span class="badge text-bg-danger">Expire</span>
+            {% else %}
+            <span class="badge text-bg-success">Active</span>
+            {% endif %}</td>
+            <td>
+              {% if data.status %}
+                <a href="{% url 'main:key-download' data.id %}" class="btn btn-success" >Download</a>
+              {% endif %}
+            </td>
+          <td>
+            <a href="{% url 'main:generate-key-delete' data.id %}" class="btn btn-danger">Delete</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% render_pagination keys %}
+    </div>
+{% endblock %}
+{% block script %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const copyBtns = document.querySelectorAll('a.copy_p');
+        copyBtns.forEach(copyBtn => {
+            const tooltip = new bootstrap.Tooltip(copyBtn);
+            copyBtn.addEventListener('click', () => {
+            const textToCopy = copyBtn.parentElement.querySelector('p.d-none').innerText;
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                copyBtn.setAttribute('data-bs-original-title', 'Copied!');
+                tooltip.show();
+                setTimeout(() => {
+                tooltip.hide();
+                copyBtn.setAttribute('data-bs-original-title', 'Copy to clipboard');
+                }, 1500);
+            }).catch(() => {
+                copyBtn.setAttribute('data-bs-original-title', 'Failed to copy');
+                tooltip.show();
+                setTimeout(() => {
+                tooltip.hide();
+                copyBtn.setAttribute('data-bs-original-title', 'Copy to clipboard');
+                }, 1500);
+            });
+        });
+        });
+    });
+</script>
+{% endblock %}

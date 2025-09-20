@@ -1,0 +1,73 @@
+{% load nav_tags %} 
+{% url_name_in 'index-page'  as is_index_page %}
+{% url_name_in 'get-customer' 'customer-delete' 'customer-update' as is_customer_page %}
+{% url_name_in 'get-generate-key' 'generate-key' 'generate-key-delete' 'key-download' as is_key_page %}
+{% url_name_in 'about-view'  as is_about_page %}
+{% url_name_in 'contact-view'  as is_contact_page %}
+ <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+    <div class="container-fluid">
+      <!-- Brand -->
+      <a class="navbar-brand" href="/">MySite</a>
+
+      <!-- Toggler for mobile -->
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
+        aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <!-- Navbar content -->
+      <div class="collapse navbar-collapse" id="navbarContent">
+        <!-- Left-aligned links -->
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link {% if is_index_page %} active {% endif %}" aria-current="page" href="/">Home</a>
+          </li>
+          {% if user.is_authenticated and user.is_superuser%}
+          <li class="nav-item">
+            <a class="nav-link {% if is_customer_page %} active {% endif %}" href="{% url 'main:get-customer' %}">Users</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if is_key_page %} active {% endif %}" href="{% url 'main:get-generate-key' %}">Secret Keys</a>
+          </li>
+          {% endif %}
+          <li class="nav-item">
+            <a class="nav-link {% if is_about_page %} active {% endif %}" href="{% url 'main:about-view' %}">About Us</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if is_contact_page %} active {% endif %}" href="{% url 'main:contact-view' %}">Contact</a>
+          </li>
+        </ul>
+
+        <!-- Right-aligned search form (optional) -->
+        <ul class="navbar-nav d-flex">
+          {% if user.is_authenticated %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown"
+              aria-expanded="false">
+              {% if user.first_name and user.last_name %}
+              {{user.first_name}} {{user.last_name}}
+              {% else %}
+              {{user.username}}
+              {% endif %}
+            </a>
+            <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+              <li><a class="dropdown-item" href="#">Web Design</a></li>
+              <li><a class="dropdown-item" href="#">Development</a></li>
+              <li>
+                <hr class="dropdown-divider">
+              </li>
+              <li><a class="dropdown-item" href="{% url 'main:logout-view' %}">Logout</a></li>
+            </ul>
+          </li>
+          {% else %}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'main:login-view' %}">Login</a>
+          </li>
+          {% endif %}
+        </ul>
+        <div class="mx-3"></div>
+        <div class="mx-3"></div>
+        <div class="mx-3"></div>
+      </div>
+    </div>
+  </nav>

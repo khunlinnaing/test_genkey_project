@@ -1,0 +1,181 @@
+{% extends '../../base.html' %}
+{% load static%}
+{% load pagination_tags %}
+{% block content%}
+<div class="container">
+  <div class="card p-5">
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label for="{{ form.name.id_for_label }}">Account<span class="text-danger">*</span></label>
+        {{ form.name }}
+        {% for error in form.name.errors %}
+        <div class="text-danger">{{ error }}</div>
+        {% endfor %}
+      </div>
+      <div class="mb-3">
+        <label for="{{ form.phone.id_for_label }}">Phone<span class="text-danger">*</span></label>
+        {{ form.phone }}
+        {% for error in form.phone.errors %}
+        <div class="text-danger">{{ error }}</div>
+        {% endfor %}
+      </div>
+      <div class="mb-3">
+        <label for="{{ form.company.id_for_label }}">Company<span class="text-danger">*</span></label>
+        {{ form.company }}
+        {% for error in form.company.errors %}
+        <div class="text-danger">{{ error }}</div>
+        {% endfor %}
+      </div>
+      <div class="mb-3">
+        <label for="{{ form.subscriptions.id_for_label }}">Subscriptions<span class="text-danger">*</span></label>
+        {{ form.subscriptions }}
+        {% for error in form.subscriptions.errors %}
+        <div class="text-danger">{{ error }}</div>
+        {% endfor %}
+      </div>
+      <div class="mb-3">
+        <label for="{{ form.start_date.id_for_label }}">Start Date<span class="text-danger">*</span></label>
+        {{ form.start_date }}
+        {% for error in form.start_date.errors %}
+        <div class="text-danger">{{ error }}</div>
+        {% endfor %}
+      </div>
+      <div class="mb-3">
+        <label for="{{ form.end_date.id_for_label }}">End Date<span class="text-danger">*</span></label>
+        {{ form.end_date }}
+        {% for error in form.end_date.errors %}
+        <div class="text-danger">{{ error }}</div>
+        {% endfor %}
+      </div>
+      <button type="submit" class="btn btn-primary">Submit</button>
+    </form>
+  </div>
+
+  {% if messages %}
+  {% for message in messages %}
+  {% if message.tags == "success" %}
+  <div class="alert alert-success d-flex align-items-center justify-content-between" role="alert" id="alertBox">
+    <div id="alertText">{{message}}</div>
+    <!-- <button type="button" class="btn btn-sm btn-outline-success copyBtn" data-bs-toggle="tooltip"
+      data-bs-original-title="Copy to clipboard">
+      Copy
+    </button> -->
+  </div>
+  {% else %}
+  <div class="alert alert-danger d-flex align-items-center justify-content-between" role="alert" id="alertBox">
+    <div id="alertText">{{message}}</div>
+  </div>
+  {% endif %}
+  {% endfor %}
+  {% endif %}
+  <div class="card p-5 mt-3">
+    <form class="d-flex ms-auto me-2 w-25" action="#customer_list">
+        <input class="form-control me-2" name="q" value="{{ query }}" type="search" placeholder="Search" aria-label="Search">
+        <button class="btn btn-outline-light bg-primary" type="submit">
+            <i class="bi bi-search"></i>
+        </button>
+    </form>
+
+    <table class="table table-striped" id="customer_list">
+      <thead>
+        <th>No</th>
+        <th>Account</th>
+        <th>Phone</th>
+        <th>Company</th>
+        <th>Start Date</th>
+        <th>End Date</th>
+        <th>Month</th>
+        <th>Action</th>
+      </thead>
+      <tbody>
+        {% for data in datas %}
+        <tr>
+          <td>{{ forloop.counter0|add:datas.start_index }}</td>
+          <td>{{data.name}}</td>
+          <td>{{data.phone}}</td>
+          <td>{{data.company}}</td>
+          <td>{{data.start_date}}</td>
+          <td>{{data.end_date}}</td>
+          <td>{{ data.subscriptions }} {%if data.subscriptions == 1 %} Month {% else %} Months {% endif %}</td>
+          <td>
+            {% if data.end_date and today and data.end_date >= today %}
+            <form class="d-none gen_form" action="{% url 'main:generate-key' %}#customer_list" method="post">
+              {% csrf_token %}
+              <input name="custer_id" value="{{data.id}}">
+            </form>
+            <a class="btn btn-success btn_generate">Generate key</a>
+            {% endif %}
+            <a href="{% url 'main:customer-update' data.id %}" class="btn btn-primary">Edit</a>
+            <a href="{% url 'main:customer-delete' data.id %}" class="btn btn-danger">Delete</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% render_pagination datas %}
+  </div>
+</div>
+{% endblock %}
+{% block script %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    
+    // start for generate form submit
+    const generate_form = document.querySelectorAll('a.btn_generate');
+    generate_form.forEach(btn => {
+      btn.addEventListener('click', function () {
+        const gen_hiden_form = btn.parentElement.querySelector('form.gen_form');
+        console.log(gen_hiden_form)
+        if (gen_hiden_form) {
+          gen_hiden_form.submit();
+        }
+      });
+    });
+    // end for generate form submit
+
+    // change end date depend subscription and start date 
+    var get_month = document.querySelector('select#id_subscriptions');
+    var get_start_date = document.querySelector('input#id_start_date')
+    var get_end_date = document.querySelector('input#id_end_date')
+    get_month.addEventListener('change', function () {
+      change_date(this.value, get_start_date);
+    });
+    get_start_date.addEventListener('change', function(){
+      change_date(get_month.value, this);
+    });
+    function change_date(month, start_date){
+      var selected_months = parseInt(month)
+      var start_date = new Date(start_date.value);
+      start_date.setMonth(start_date.getMonth() + selected_months);
+      get_end_date.value = start_date.toISOString().slice(0, 10);
+    }
+    // change end date depend subscription and start date 
+
+    // start for copy button
+    // const copyBtn = document.querySelector('button.copyBtn');
+    // const tooltip = new bootstrap.Tooltip(copyBtn);
+    // copyBtn.addEventListener('click', () => {
+    //   const textToCopy = document.getElementById('alertText').innerText;
+    //   navigator.clipboard.writeText(textToCopy).then(() => {
+    //     copyBtn.setAttribute('data-bs-original-title', 'Copied!');
+    //     tooltip.show();
+    //     setTimeout(() => {
+    //       tooltip.hide();
+    //       copyBtn.setAttribute('data-bs-original-title', 'Copy to clipboard');
+    //     }, 1500);
+    //   }).catch(() => {
+    //     copyBtn.setAttribute('data-bs-original-title', 'Failed to copy');
+    //     tooltip.show();
+    //     setTimeout(() => {
+    //       tooltip.hide();
+    //       copyBtn.setAttribute('data-bs-original-title', 'Copy to clipboard');
+    //     }, 1500);
+    //   });
+    // });
+    // end for copy button
+    
+  });
+
+</script>
+{% endblock %}
